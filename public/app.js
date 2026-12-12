@@ -5,6 +5,8 @@
   const THEME_KEY = 'portfolio-theme';
   const PROFILE_BACKUP_KEY = 'portfolio-profile-meta';
   const FALLBACK_KEY = 'portfolio-fallback-state';
+  const API_PORTFOLIO = '/api/portfolio';
+  const API_IMAGES = '/api/images';
 
   const DEFAULT_PROFILE = {
     firstName: '',
@@ -34,7 +36,47 @@
   let pendingSaveFn = null;
   let isSaving = false;
   let lastLocalUpdatedAt = 0;
+  let cloudAvailable = null; // null = unknown, true = Netlify Blobs active, false = local fallback
   const syncChannel = 'BroadcastChannel' in window ? new BroadcastChannel('portfolio-sync') : null;
+
+  function hasMeaningfulData(data) {
+    if (!data) return false;
+    const p = data.profile || {};
+    const hasProfile = Boolean(
+      p.firstName || p.lastName || p.age || p.bio || p.phone || p.email || p.address || p.avatarDataUrl
+    );
+    return hasProfile || (Array.isArray(data.works) && data.works.length > 0);
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const [header, base64] = dataUrl.split(',');
+    const mimeMatch = header.match(/data:([^;]+)/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/webp';
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mime });
+  }
+
+  async function uploadImageToCloud(dataUrl) {
+    if (!cloudAvailable || !dataUrl.startsWith('data:image/')) return dataUrl;
+    const blob = dataUrlToBlob(dataUrl);
+    const res = await fetch(API_IMAGES, {
+      method: 'POST',
+      headers: { 'content-type': blob.type || 'image/webp' },
+      body: blob,
+    });
+    if (!res.ok) throw new Error('อัปโหลดรูปขึ้นคลาวด์ไม่สำเร็จ');
+    const json = await res.json();
+    return json.url || dataUrl;
+  }
+
+  function deleteCloudImage(url) {
+    if (!cloudAvailable || typeof url !== 'string' || !url.startsWith('/api/images/')) return;
+    fetch(url, { method: 'DELETE' }).catch(() => {});
+  }
 
   function writeProfileBackupSync(updatedAt) {
     try {
@@ -81,7 +123,7 @@
     });
   }
 
-  async function loadState() {
+  async function loadLocalState() {
     let saved = null;
     try {
       const db = await openDatabase();
@@ -93,7 +135,7 @@
         req.onerror = () => reject(req.error);
       });
     } catch {
-      // IndexedDB unavailable; fall back to localStorage below
+      // IndexedDB unavailable
     }
 
     if (!saved) {
@@ -108,15 +150,82 @@
       }
     }
 
-    if (saved && saved.profile && Array.isArray(saved.works)) {
-      state = {
-        profile: { ...DEFAULT_PROFILE, ...saved.profile },
-        works: saved.works,
-      };
-      lastLocalUpdatedAt = Number(saved.updatedAt || 0);
+    return saved;
+  }
+
+  async function saveLocalOnly(payload) {
+    writeProfileBackupSync(payload.updatedAt);
+    try {
+      const db = await openDatabase();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_STATE, 'readwrite');
+        const store = tx.objectStore(STORE_STATE);
+        const req = store.put(payload, 'portfolio');
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      // Ignore IndexedDB errors
+    }
+    try {
+      localStorage.setItem(FALLBACK_KEY, JSON.stringify(payload));
+    } catch {
+      // Large images exceed localStorage quota; IndexedDB/cloud holds them
+    }
+  }
+
+  async function loadState() {
+    const localSaved = await loadLocalState();
+
+    // 1) Try loading authoritative state from Netlify Blobs cloud
+    try {
+      const res = await fetch(API_PORTFOLIO, { cache: 'no-store' });
+      if (res.ok) {
+        cloudAvailable = true;
+        const remote = await res.json();
+        const remoteHasData = hasMeaningfulData(remote);
+        const localHasData = hasMeaningfulData(localSaved);
+
+        if (remoteHasData || !localHasData) {
+          state = {
+            profile: { ...DEFAULT_PROFILE, ...(remote?.profile || {}) },
+            works: Array.isArray(remote?.works) ? remote.works : [],
+          };
+          lastLocalUpdatedAt = Number(remote?.updatedAt || Date.now());
+          await saveLocalOnly({ ...state, updatedAt: lastLocalUpdatedAt });
+          updateSaveStatus(
+            remote?.updatedAt
+              ? `ซิงก์คลาวด์แล้ว (${new Date(remote.updatedAt).toLocaleTimeString('th-TH', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })})`
+              : 'เชื่อมต่อคลาวด์พร้อมใช้งาน'
+          );
+          return;
+        }
+
+        // Cloud is empty while local browser has existing real data -> migrate up once
+        state = {
+          profile: { ...DEFAULT_PROFILE, ...localSaved.profile },
+          works: Array.isArray(localSaved.works) ? localSaved.works : [],
+        };
+        await saveState({ silent: true });
+        return;
+      }
+      cloudAvailable = false;
+    } catch {
+      cloudAvailable = false;
     }
 
-    // Merge synchronous profile text backup if it is newer than IndexedDB
+    // 2) Offline / local file fallback
+    if (localSaved && localSaved.profile && Array.isArray(localSaved.works)) {
+      state = {
+        profile: { ...DEFAULT_PROFILE, ...localSaved.profile },
+        works: localSaved.works,
+      };
+      lastLocalUpdatedAt = Number(localSaved.updatedAt || 0);
+    }
+
     try {
       const rawMeta = localStorage.getItem(PROFILE_BACKUP_KEY);
       if (rawMeta) {
@@ -124,17 +233,13 @@
         if (parsedMeta?.meta && Number(parsedMeta.updatedAt || 0) > lastLocalUpdatedAt) {
           state.profile = { ...state.profile, ...parsedMeta.meta };
           lastLocalUpdatedAt = Number(parsedMeta.updatedAt || 0);
-          await saveState({ silent: true });
         }
       }
     } catch {
       // Ignore parse errors
     }
 
-    // If nothing has ever been saved, initialize cleanly
-    if (!saved && lastLocalUpdatedAt === 0) {
-      await saveState({ silent: true });
-    }
+    updateSaveStatus('โหมดในเครื่อง (ออฟไลน์)');
   }
 
   async function saveState(options = {}) {
@@ -145,26 +250,25 @@
       updatedAt,
     };
 
-    // Always write text metadata synchronously first so fast close/reload never loses edits
-    writeProfileBackupSync(updatedAt);
+    // Write local snapshot immediately for instant safety
+    await saveLocalOnly(payload);
 
     isSaving = true;
     try {
-      const db = await openDatabase();
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_STATE, 'readwrite');
-        const store = tx.objectStore(STORE_STATE);
-        const req = store.put(payload, 'portfolio');
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
-      });
-      // Mirror to fallback localStorage when small enough (extra safety net)
-      try {
-        localStorage.setItem(FALLBACK_KEY, JSON.stringify(payload));
-      } catch {
-        // Large images exceed localStorage quota; IndexedDB already has the full state
+      if (cloudAvailable) {
+        const bodyText = JSON.stringify(payload);
+        const res = await fetch(API_PORTFOLIO, {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: bodyText,
+          keepalive: bodyText.length < 60000,
+        });
+        if (!res.ok) throw new Error('บันทึกขึ้นคลาวด์ไม่สำเร็จ');
+        updateSaveStatus(`บันทึกบนคลาวด์แล้ว ${formatNowTime()}`);
+      } else {
+        updateSaveStatus(`บันทึกในเครื่องแล้ว ${formatNowTime()}`);
       }
-      updateSaveStatus(`บันทึกล่าสุด ${formatNowTime()}`);
+
       if (!options.silent) {
         if (syncChannel) syncChannel.postMessage({ type: 'updated', updatedAt });
         try {
@@ -174,13 +278,8 @@
         }
       }
     } catch {
-      try {
-        localStorage.setItem(FALLBACK_KEY, JSON.stringify(payload));
-        updateSaveStatus(`บันทึกล่าสุด ${formatNowTime()}`);
-      } catch {
-        updateSaveStatus('บันทึกไม่สำเร็จ (พื้นที่เต็ม)');
-        showToast('พื้นที่จัดเก็บไม่เพียงพอ กรุณาลบรูปขนาดใหญ่หรือสำรองข้อมูลออก');
-      }
+      updateSaveStatus('บันทึกคลาวด์ไม่สำเร็จ (เก็บในเครื่องไว้แล้ว)');
+      showToast('บันทึกขึ้นคลาวด์ไม่สำเร็จ กรุณาลองอีกครั้งเมื่อมีอินเทอร์เน็ต');
     } finally {
       isSaving = false;
     }
@@ -563,7 +662,8 @@
       removeBtn.setAttribute('aria-label', `ลบรูปที่ ${index + 1}`);
       removeBtn.textContent = '×';
       removeBtn.addEventListener('click', () => {
-        draftWorkImages.splice(index, 1);
+        const [removed] = draftWorkImages.splice(index, 1);
+        deleteCloudImage(removed);
         renderDraftWorkPreviews();
         syncEditingWorkRealtime();
       });
@@ -619,11 +719,12 @@
     const files = [...fileList].filter((f) => f.type.startsWith('image/'));
     if (files.length === 0) return;
 
-    showToast('กำลังประมวลผลรูปภาพ...');
+    showToast('กำลังอัปโหลดรูปภาพ...');
     for (const file of files) {
       try {
         const dataUrl = await compressImageFile(file);
-        draftWorkImages.push(dataUrl);
+        const storedUrl = await uploadImageToCloud(dataUrl);
+        draftWorkImages.push(storedUrl);
       } catch (err) {
         showToast(err.message || 'ไม่สามารถเพิ่มรูปนี้ได้');
       }
@@ -729,9 +830,15 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        draftAvatarDataUrl = await compressImageFile(file, 900, 0.86);
+        showToast('กำลังอัปโหลดรูปโปรไฟล์...');
+        const previousAvatar = state.profile.avatarDataUrl;
+        const dataUrl = await compressImageFile(file, 900, 0.86);
+        draftAvatarDataUrl = await uploadImageToCloud(dataUrl);
         state.profile.avatarDataUrl = draftAvatarDataUrl;
         await saveState();
+        if (previousAvatar && previousAvatar !== draftAvatarDataUrl) {
+          deleteCloudImage(previousAvatar);
+        }
         syncModalAvatarPreview();
         renderProfile();
         showToast('อัปเดตรูปโปรไฟล์เรียบร้อย');
@@ -742,9 +849,11 @@
     });
 
     document.getElementById('removeProfileImgBtn').addEventListener('click', async () => {
+      const previousAvatar = state.profile.avatarDataUrl;
       draftAvatarDataUrl = '';
       state.profile.avatarDataUrl = '';
       await saveState();
+      deleteCloudImage(previousAvatar);
       syncModalAvatarPreview();
       renderProfile();
       showToast('ลบรูปโปรไฟล์เรียบร้อย');
@@ -922,9 +1031,11 @@
 
       work.images = work.images || [];
       const startIndex = work.images.length;
+      showToast('กำลังอัปโหลดรูปภาพ...');
       for (const file of files) {
         try {
-          work.images.push(await compressImageFile(file));
+          const dataUrl = await compressImageFile(file);
+          work.images.push(await uploadImageToCloud(dataUrl));
         } catch (err) {
           showToast(err.message);
         }
@@ -949,6 +1060,7 @@
       if (!work) return;
       if (!confirm(`ต้องการลบผลงาน "${work.title}" หรือไม่?`)) return;
 
+      (work.images || []).forEach(deleteCloudImage);
       state.works = state.works.filter((w) => w.id !== activeDetailWorkId);
       await saveState();
       document.getElementById('workDetailDialog').close();

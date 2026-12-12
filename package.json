@@ -1,0 +1,11 @@
+{
+  "name": "meportfolio",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^9.1.4"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^3.1.8"
+  }
+}
