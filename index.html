@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — แนะนำตัวและผลงาน</title>
+  <meta name="description" content="เว็บไซต์พอร์ตโฟลิโอส่วนตัวสำหรับเก็บข้อมูลแนะนำตัว สะสมผลงานพร้อมรูปภาพและคำอธิบาย และช่องทางติดต่อ" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <!-- Header / Navigation -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="brandLink" aria-label="หน้าแรก Portfolio">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span class="brand-text" id="brandName">My Portfolio</span>
+      </a>
+
+      <nav class="main-nav" aria-label="เมนูหลัก">
+        <a href="#about" class="nav-link">แนะนำตัว</a>
+        <a href="#works" class="nav-link">ผลงาน</a>
+        <a href="#contact" class="nav-link">ติดต่อ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="สลับโหมดสี" title="สลับโหมดสว่าง / มืด">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Section 1: About / Introduction -->
+    <section id="about" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-media">
+          <div class="avatar-glow" aria-hidden="true"></div>
+          <div class="avatar-frame" id="avatarFrame">
+            <img id="profileImage" class="avatar-img" alt="รูปโปรไฟล์" hidden />
+            <div class="avatar-placeholder" id="avatarPlaceholder" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M20 21a8 8 0 0 0-16 0"></path>
+              </svg>
+              <span>ยังไม่มีรูปโปรไฟล์</span>
+            </div>
+          </div>
+          <div class="hero-float-chip chip-top" aria-hidden="true">✨ Creative</div>
+          <div class="hero-float-chip chip-bottom" aria-hidden="true">🎨 Portfolio</div>
+        </div>
+
+        <div class="hero-content">
+          <p class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            หน้าแนะนำตัว · Personal Portfolio
+          </p>
+          <h1 class="hero-title" id="heroFullName">ยังไม่ได้ระบุชื่อ</h1>
+          <p class="hero-bio" id="profileBio">
+            ยังไม่มีคำแนะนำตัว กดปุ่ม "แก้ไขข้อมูลส่วนตัว" เพื่อเพิ่มข้อมูลของคุณ
+          </p>
+
+          <dl class="profile-facts" aria-label="ข้อมูลส่วนตัว">
+            <div class="fact-card">
+              <dt>ชื่อ</dt>
+              <dd id="displayFirstName">—</dd>
+            </div>
+            <div class="fact-card">
+              <dt>นามสกุล</dt>
+              <dd id="displayLastName">—</dd>
+            </div>
+            <div class="fact-card">
+              <dt>อายุ</dt>
+              <dd><span id="displayAge">—</span> ปี</dd>
+            </div>
+          </dl>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="editProfileBtn">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+              แก้ไขข้อมูลส่วนตัว
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Portfolio / Works Gallery -->
+    <section id="works" class="works-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">คลังผลงาน</p>
+            <h2 class="section-title">สะสมผลงาน</h2>
+            <p class="section-subtitle">
+              เพิ่มรูปภาพให้แต่ละผลงาน พิมพ์คำอธิบาย และคลิกที่การ์ดเพื่อดูรายละเอียดหรือเพิ่มรูปเพิ่มเติมได้
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" id="addWorkBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            เพิ่มผลงาน
+          </button>
+        </div>
+
+        <div class="works-toolbar">
+          <div class="filter-pills" id="categoryFilters" role="group" aria-label="กรองตามหมวดหมู่"></div>
+          <p class="works-count" id="worksCount">0 ผลงาน</p>
+        </div>
+
+        <div class="works-grid" id="worksGrid"></div>
+
+        <div class="empty-state" id="worksEmptyState" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+              <circle cx="9" cy="9" r="2"></circle>
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+            </svg>
+          </div>
+          <h3>ยังไม่มีผลงานในหมวดนี้</h3>
+          <p>กดปุ่ม "เพิ่มผลงาน" เพื่ออัปโหลดรูปภาพและเขียนคำอธิบายผลงานชิ้นแรกของคุณ</p>
+          <button type="button" class="btn btn-primary" id="emptyAddWorkBtn">เพิ่มผลงานแรก</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Contact -->
+    <section id="contact" class="contact-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">ช่องทางติดต่อ</p>
+            <h2 class="section-title">ติดต่อฉัน</h2>
+            <p class="section-subtitle">สามารถติดต่อสอบถามหรือพูดคุยเกี่ยวกับผลงานได้ผ่านช่องทางด้านล่างนี้</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="editContactBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+            </svg>
+            แก้ไขช่องทางติดต่อ
+          </button>
+        </div>
+
+        <div class="contact-grid">
+          <article class="contact-card">
+            <div class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+            </div>
+            <div class="contact-body">
+              <span class="contact-label">เบอร์โทร</span>
+              <a id="displayPhoneLink" class="contact-value" href="#contact">ยังไม่ได้ระบุ</a>
+            </div>
+            <button type="button" class="copy-btn" data-copy-target="phone" title="คัดลอกเบอร์โทร" aria-label="คัดลอกเบอร์โทร">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+            </button>
+          </article>
+
+          <article class="contact-card">
+            <div class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </div>
+            <div class="contact-body">
+              <span class="contact-label">อีเมล (Email)</span>
+              <a id="displayEmailLink" class="contact-value" href="#contact">ยังไม่ได้ระบุ</a>
+            </div>
+            <button type="button" class="copy-btn" data-copy-target="email" title="คัดลอกอีเมล" aria-label="คัดลอกอีเมล">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+            </button>
+          </article>
+
+          <article class="contact-card contact-card-wide">
+            <div class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <div class="contact-body">
+              <span class="contact-label">ที่อยู่</span>
+              <p id="displayAddress" class="contact-value">ยังไม่ได้ระบุ</p>
+            </div>
+            <button type="button" class="copy-btn" data-copy-target="address" title="คัดลอกที่อยู่" aria-label="คัดลอกที่อยู่">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-note">
+        <span class="save-indicator" id="saveStatus" aria-live="polite">บันทึกอัตโนมัติพร้อมใช้งาน</span>
+        · เก็บข้อมูลล่าสุดในเบราว์เซอร์ของคุณ (IndexedDB)
+      </p>
+      <div class="footer-actions">
+        <button type="button" class="text-btn" id="exportDataBtn">สำรองข้อมูล (Export)</button>
+        <label for="importDataInput" class="text-btn">นำเข้าข้อมูล (Import)</label>
+        <input type="file" id="importDataInput" accept="application/json" class="visually-hidden" />
+      </div>
+    </div>
+  </footer>
+
+  <!-- Dialog 1: Edit Profile (Personal Info Only) -->
+  <dialog id="profileDialog" class="modal-dialog" closedby="any" aria-labelledby="profileDialogTitle">
+    <div class="modal-header">
+      <h2 id="profileDialogTitle">แก้ไขข้อมูลส่วนตัว</h2>
+      <button type="button" class="dialog-close" data-close-dialog="profileDialog" aria-label="ปิดหน้าต่าง">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <form id="profileForm" class="modal-form" novalidate>
+      <fieldset class="form-section">
+        <legend>ข้อมูลแนะนำตัว</legend>
+        <div class="avatar-edit-row">
+          <div class="avatar-mini-preview" id="avatarMiniPreview">
+            <img id="modalAvatarImg" alt="ตัวอย่างรูปโปรไฟล์" hidden />
+            <span id="modalAvatarFallback" aria-hidden="true">รูป</span>
+          </div>
+          <div class="avatar-edit-controls">
+            <button type="button" class="btn btn-secondary btn-sm" id="pickProfileImageBtn">เลือกรูปโปรไฟล์</button>
+            <input type="file" id="profileImageInput" accept="image/*" class="visually-hidden" />
+            <button type="button" class="btn btn-ghost btn-sm" id="removeProfileImgBtn">ลบรูป</button>
+          </div>
+        </div>
+
+        <div class="form-row form-row-3">
+          <div class="field">
+            <label for="inputFirstName">ชื่อ *</label>
+            <input type="text" id="inputFirstName" name="firstName" required autocomplete="given-name" data-error="firstNameError" />
+            <div id="firstNameError" class="error-msg">
+              <span role="img" aria-label="ข้อผิดพลาด">⚠️</span> กรุณากรอกชื่อของคุณ
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inputLastName">นามสกุล *</label>
+            <input type="text" id="inputLastName" name="lastName" required autocomplete="family-name" data-error="lastNameError" />
+            <div id="lastNameError" class="error-msg">
+              <span role="img" aria-label="ข้อผิดพลาด">⚠️</span> กรุณากรอกนามสกุลของคุณ
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inputAge">อายุ (ปี) *</label>
+            <input type="number" id="inputAge" name="age" min="1" max="150" required data-error="ageError" />
+            <div id="ageError" class="error-msg">
+              <span role="img" aria-label="ข้อผิดพลาด">⚠️</span> กรุณากรอกอายุ 1–150 ปี
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inputBio">คำแนะนำตัว</label>
+          <textarea id="inputBio" name="bio" rows="3" placeholder="เขียนแนะนำตัวสั้นๆ ความสนใจ หรือทักษะของคุณ..."></textarea>
+        </div>
+      </fieldset>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-dialog="profileDialog">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog 1b: Edit Contact Info Only -->
+  <dialog id="contactDialog" class="modal-dialog" closedby="any" aria-labelledby="contactDialogTitle">
+    <div class="modal-header">
+      <h2 id="contactDialogTitle">แก้ไขช่องทางติดต่อ</h2>
+      <button type="button" class="dialog-close" data-close-dialog="contactDialog" aria-label="ปิดหน้าต่าง">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <form id="contactForm" class="modal-form" novalidate>
+      <fieldset class="form-section">
+        <legend>ช่องทางติดต่อ</legend>
+        <div class="form-row form-row-2">
+          <div class="field">
+            <label for="inputPhone">เบอร์โทร</label>
+            <span id="phoneHint" class="hint">เช่น 081-234-5678</span>
+            <input type="tel" id="inputPhone" name="phone" autocomplete="tel" aria-describedby="phoneHint" />
+          </div>
+
+          <div class="field">
+            <label for="inputEmail">Email</label>
+            <span id="emailHint" class="hint">รูปแบบ: you@example.com</span>
+            <input type="email" id="inputEmail" name="email" autocomplete="email" aria-describedby="emailHint" data-error="emailError" />
+            <div id="emailError" class="error-msg">
+              <span role="img" aria-label="ข้อผิดพลาด">⚠️</span> กรุณากรอกอีเมลให้ถูกต้อง เช่น you@example.com
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inputAddress">ที่อยู่</label>
+          <textarea id="inputAddress" name="address" rows="3" autocomplete="street-address" placeholder="บ้านเลขที่ ถนน ตำบล/แขวง อำเภอ/เขต จังหวัด รหัสไปรษณีย์"></textarea>
+        </div>
+      </fieldset>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-dialog="contactDialog">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary">บันทึกช่องทางติดต่อ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog 2: Add / Edit Work -->
+  <dialog id="workDialog" class="modal-dialog modal-lg" closedby="any" aria-labelledby="workDialogTitle">
+    <div class="modal-header">
+      <h2 id="workDialogTitle">เพิ่มผลงานใหม่</h2>
+      <button type="button" class="dialog-close" data-close-dialog="workDialog" aria-label="ปิดหน้าต่าง">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <form id="workForm" class="modal-form" novalidate>
+      <input type="hidden" id="workId" />
+
+      <div class="form-row form-row-2">
+        <div class="field">
+          <label for="workTitle">ชื่อผลงาน *</label>
+          <input type="text" id="workTitle" name="title" required placeholder="เช่น เว็บไซต์ร้านกาแฟ, ภาพถ่ายทริปเหนือ" data-error="workTitleError" />
+          <div id="workTitleError" class="error-msg">
+            <span role="img" aria-label="ข้อผิดพลาด">⚠️</span> กรุณากรอกชื่อผลงาน
+          </div>
+        </div>
+
+        <div class="form-row form-row-2-compact">
+          <div class="field">
+            <label for="workCategory">หมวดหมู่</label>
+            <input type="text" id="workCategory" name="category" list="categorySuggestions" placeholder="เช่น ออกแบบ, เขียนโค้ด" />
+            <datalist id="categorySuggestions">
+              <option value="เว็บไซต์"></option>
+              <option value="ออกแบบ"></option>
+              <option value="ภาพถ่าย"></option>
+              <option value="วิดีโอ"></option>
+              <option value="งานศิลปะ"></option>
+              <option value="อื่นๆ"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="workDate">ปี / วันที่</label>
+            <input type="text" id="workDate" name="date" placeholder="เช่น 2026" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="workImagesInput">รูปภาพผลงาน</label>
+        <span class="hint">ลากไฟล์รูปมาวางหรือคลิกเลือกได้หลายรูป ระบบจะย่อขนาดอัตโนมัติเพื่อบันทึกได้อย่างรวดเร็ว</span>
+        <div class="dropzone" id="imageDropzone" role="button" tabindex="0" aria-label="อัปโหลดรูปภาพผลงาน">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" x2="12" y1="3" y2="15"></line>
+          </svg>
+          <p><strong>คลิกเพื่อเลือกรูปภาพ</strong> หรือลากไฟล์มาวางที่นี่</p>
+          <span class="dropzone-meta">รองรับ PNG, JPG, WebP</span>
+          <input type="file" id="workImagesInput" accept="image/*" multiple class="visually-hidden" />
+        </div>
+        <div class="upload-preview-grid" id="workImagePreviews"></div>
+      </div>
+
+      <div class="field">
+        <label for="workDescription">คำอธิบายผลงาน</label>
+        <textarea id="workDescription" name="description" rows="4" placeholder="พิมพ์รายละเอียดผลงาน แนวคิด เครื่องมือที่ใช้ หรือสิ่งที่ภูมิใจในงานนี้..."></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-dialog="workDialog">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" id="saveWorkSubmitBtn">บันทึกผลงาน</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog 3: Work Detail & Gallery Viewer -->
+  <dialog id="workDetailDialog" class="modal-dialog modal-xl" closedby="any" aria-labelledby="detailTitle">
+    <div class="modal-header">
+      <div>
+        <div class="detail-meta-row">
+          <span class="badge" id="detailCategory"></span>
+          <span class="detail-date" id="detailDate"></span>
+        </div>
+        <h2 id="detailTitle">ชื่อผลงาน</h2>
+      </div>
+      <button type="button" class="dialog-close" data-close-dialog="workDetailDialog" aria-label="ปิดหน้าต่าง">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="detail-body">
+      <div class="gallery-stage" id="galleryStage">
+        <img id="galleryMainImage" alt="รูปภาพผลงาน" hidden />
+        <div class="gallery-empty" id="galleryEmpty" hidden>
+          <p>ผลงานนี้ยังไม่มีรูปภาพ</p>
+          <label for="quickAddWorkImages" class="btn btn-secondary btn-sm">+ เพิ่มรูปภาพ</label>
+        </div>
+        <button type="button" class="gallery-nav gallery-prev" id="galleryPrevBtn" aria-label="รูปก่อนหน้า" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        </button>
+        <button type="button" class="gallery-nav gallery-next" id="galleryNextBtn" aria-label="รูปถัดไป" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </button>
+        <span class="gallery-counter" id="galleryCounter" hidden>1 / 1</span>
+      </div>
+
+      <div class="gallery-thumbs-row">
+        <div class="gallery-thumbs" id="galleryThumbs"></div>
+        <label for="quickAddWorkImages" class="thumb-add-btn" title="เพิ่มรูปเข้าไปในผลงานนี้">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          <span>เพิ่มรูป</span>
+        </label>
+        <input type="file" id="quickAddWorkImages" accept="image/*" multiple class="visually-hidden" />
+      </div>
+
+      <div class="detail-description-box">
+        <h3>คำอธิบายผลงาน</h3>
+        <p id="detailDescription"></p>
+      </div>
+    </div>
+
+    <div class="modal-footer modal-footer-between">
+      <button type="button" class="btn btn-danger-ghost" id="deleteWorkBtn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+        ลบผลงานนี้
+      </button>
+      <div class="footer-right-btns">
+        <button type="button" class="btn btn-ghost" data-close-dialog="workDetailDialog">ปิด</button>
+        <button type="button" class="btn btn-primary" id="editWorkFromDetailBtn">แก้ไขผลงาน / คำอธิบาย</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
