@@ -3,6 +3,8 @@
   const DB_VERSION = 1;
   const STORE_STATE = 'state';
   const THEME_KEY = 'portfolio-theme';
+  const PROFILE_BACKUP_KEY = 'portfolio-profile-meta';
+  const FALLBACK_KEY = 'portfolio-fallback-state';
 
   const DEFAULT_PROFILE = {
     firstName: '',
@@ -29,7 +31,23 @@
   let activeGalleryIndex = 0;
   let toastTimer = null;
   let autoSaveTimer = null;
+  let pendingSaveFn = null;
+  let isSaving = false;
+  let lastLocalUpdatedAt = 0;
   const syncChannel = 'BroadcastChannel' in window ? new BroadcastChannel('portfolio-sync') : null;
+
+  function writeProfileBackupSync(updatedAt) {
+    try {
+      const { avatarDataUrl, ...meta } = state.profile;
+      localStorage.setItem(PROFILE_BACKUP_KEY, JSON.stringify({ meta, updatedAt }));
+    } catch {
+      // Ignore quota errors on backup
+    }
+  }
+
+  function isAnyDialogOpen() {
+    return Boolean(document.querySelector('dialog[open]'));
+  }
 
   function updateSaveStatus(label) {
     const el = document.getElementById('saveStatus');
@@ -64,74 +82,73 @@
   }
 
   async function loadState() {
+    let saved = null;
     try {
       const db = await openDatabase();
-      const saved = await new Promise((resolve, reject) => {
+      saved = await new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_STATE, 'readonly');
         const store = tx.objectStore(STORE_STATE);
         const req = store.get('portfolio');
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
-      if (saved && saved.profile && Array.isArray(saved.works)) {
-        const cleanedProfile = { ...DEFAULT_PROFILE, ...saved.profile };
-        let changed = false;
-        // Clean untouched legacy mock values while keeping any real user edits
-        if (cleanedProfile.firstName === 'สมชาย' && cleanedProfile.lastName === 'ใจดี') {
-          cleanedProfile.firstName = '';
-          cleanedProfile.lastName = '';
-          if (cleanedProfile.age === 22) cleanedProfile.age = '';
-          changed = true;
-        }
-        if (cleanedProfile.bio && cleanedProfile.bio.startsWith('ยินดีต้อนรับสู่เว็บไซต์พอร์ตโฟลิโอส่วนตัวของผม พื้นที่สำหรับเก็บข้อมูลส่วนตัว')) {
-          cleanedProfile.bio = '';
-          changed = true;
-        }
-        if (cleanedProfile.phone === '081-234-5678') {
-          cleanedProfile.phone = '';
-          changed = true;
-        }
-        if (cleanedProfile.email === 'example@email.com') {
-          cleanedProfile.email = '';
-          changed = true;
-        }
-        if (cleanedProfile.address === '123 ถนนสุขุมวิท แขวงคลองเตย เขตคลองเตย กรุงเทพมหานคร 10110') {
-          cleanedProfile.address = '';
-          changed = true;
-        }
-        const cleanedWorks = saved.works.filter(
-          (w) => !(w.id === 'sample-1' && w.title === 'ตัวอย่างผลงานแรกของคุณ')
-        );
-        if (cleanedWorks.length !== saved.works.length) changed = true;
-        state = {
-          profile: cleanedProfile,
-          works: cleanedWorks,
-        };
-        if (changed) await saveState({ silent: true });
-      } else {
-        await saveState({ silent: true });
-      }
     } catch {
-      // Fallback to localStorage if IndexedDB is blocked
+      // IndexedDB unavailable; fall back to localStorage below
+    }
+
+    if (!saved) {
       try {
-        const raw = localStorage.getItem('portfolio-fallback-state');
+        const raw = localStorage.getItem(FALLBACK_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed.profile && Array.isArray(parsed.works)) {
-            state = parsed;
-          }
+          if (parsed?.profile && Array.isArray(parsed?.works)) saved = parsed;
         }
       } catch {
-        // Keep defaults in memory
+        // Ignore parse errors
       }
+    }
+
+    if (saved && saved.profile && Array.isArray(saved.works)) {
+      state = {
+        profile: { ...DEFAULT_PROFILE, ...saved.profile },
+        works: saved.works,
+      };
+      lastLocalUpdatedAt = Number(saved.updatedAt || 0);
+    }
+
+    // Merge synchronous profile text backup if it is newer than IndexedDB
+    try {
+      const rawMeta = localStorage.getItem(PROFILE_BACKUP_KEY);
+      if (rawMeta) {
+        const parsedMeta = JSON.parse(rawMeta);
+        if (parsedMeta?.meta && Number(parsedMeta.updatedAt || 0) > lastLocalUpdatedAt) {
+          state.profile = { ...state.profile, ...parsedMeta.meta };
+          lastLocalUpdatedAt = Number(parsedMeta.updatedAt || 0);
+          await saveState({ silent: true });
+        }
+      }
+    } catch {
+      // Ignore parse errors
+    }
+
+    // If nothing has ever been saved, initialize cleanly
+    if (!saved && lastLocalUpdatedAt === 0) {
+      await saveState({ silent: true });
     }
   }
 
   async function saveState(options = {}) {
+    const updatedAt = Date.now();
+    lastLocalUpdatedAt = updatedAt;
     const payload = {
       ...state,
-      updatedAt: Date.now(),
+      updatedAt,
     };
+
+    // Always write text metadata synchronously first so fast close/reload never loses edits
+    writeProfileBackupSync(updatedAt);
+
+    isSaving = true;
     try {
       const db = await openDatabase();
       await new Promise((resolve, reject) => {
@@ -141,35 +158,64 @@
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
+      // Mirror to fallback localStorage when small enough (extra safety net)
+      try {
+        localStorage.setItem(FALLBACK_KEY, JSON.stringify(payload));
+      } catch {
+        // Large images exceed localStorage quota; IndexedDB already has the full state
+      }
       updateSaveStatus(`บันทึกล่าสุด ${formatNowTime()}`);
       if (!options.silent) {
-        if (syncChannel) syncChannel.postMessage({ type: 'updated', updatedAt: payload.updatedAt });
+        if (syncChannel) syncChannel.postMessage({ type: 'updated', updatedAt });
         try {
-          localStorage.setItem('portfolio-sync-ping', String(payload.updatedAt));
+          localStorage.setItem('portfolio-sync-ping', String(updatedAt));
         } catch {
           // Ignore storage ping errors
         }
       }
     } catch {
       try {
-        localStorage.setItem('portfolio-fallback-state', JSON.stringify(payload));
+        localStorage.setItem(FALLBACK_KEY, JSON.stringify(payload));
         updateSaveStatus(`บันทึกล่าสุด ${formatNowTime()}`);
       } catch {
         updateSaveStatus('บันทึกไม่สำเร็จ (พื้นที่เต็ม)');
         showToast('พื้นที่จัดเก็บไม่เพียงพอ กรุณาลบรูปขนาดใหญ่หรือสำรองข้อมูลออก');
       }
+    } finally {
+      isSaving = false;
     }
   }
 
   function scheduleRealtimeSave(callback) {
+    // Immediately backup text fields synchronously before the async IndexedDB write
+    writeProfileBackupSync(Date.now());
     updateSaveStatus('กำลังบันทึก...');
+    pendingSaveFn = callback;
     clearTimeout(autoSaveTimer);
     autoSaveTimer = setTimeout(async () => {
-      await callback();
-    }, 220);
+      autoSaveTimer = null;
+      const fn = pendingSaveFn;
+      pendingSaveFn = null;
+      if (fn) await fn();
+    }, 100);
+  }
+
+  function flushPendingSave() {
+    writeProfileBackupSync(Date.now());
+    if (autoSaveTimer) {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = null;
+    }
+    if (pendingSaveFn) {
+      const fn = pendingSaveFn;
+      pendingSaveFn = null;
+      fn();
+    }
   }
 
   async function refreshFromStorage() {
+    // Never overwrite unsaved edits or an actively open modal
+    if (isSaving || autoSaveTimer || pendingSaveFn || isAnyDialogOpen()) return;
     await loadState();
     renderProfile();
     renderWorks();
@@ -970,13 +1016,16 @@
       });
     }
     window.addEventListener('storage', (event) => {
-      if (event.key === 'portfolio-sync-ping' || event.key === 'portfolio-fallback-state') {
+      if (event.key === 'portfolio-sync-ping' || event.key === FALLBACK_KEY) {
         refreshFromStorage();
       }
     });
+    window.addEventListener('pagehide', flushPendingSave);
+    window.addEventListener('beforeunload', flushPendingSave);
     window.addEventListener('pageshow', () => refreshFromStorage());
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) refreshFromStorage();
+      if (document.hidden) flushPendingSave();
+      else refreshFromStorage();
     });
   }
 
@@ -985,6 +1034,9 @@
     initTheme();
     initDialogs();
     initValidationAria();
+    if (navigator.storage?.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
     await loadState();
     renderProfile();
     renderWorks();
